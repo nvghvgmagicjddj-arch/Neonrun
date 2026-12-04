@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#060716">
+  <title>Neon Glider</title>
+  <link id="game-icon" rel="icon" href="data:,">
+  <script>
+    window.__vkBridgeReady = new Promise(function (resolve) {
+      function load(src, next) {
+        var s = document.createElement("script");
+        s.src = src;
+        s.async = true;
+        s.onload = function () { resolve(window.vkBridge || null); };
+        s.onerror = function () {
+          if (next) load(next, null);
+          else resolve(window.vkBridge || null);
+        };
+        document.head.appendChild(s);
+      }
+      if (window.vkBridge) resolve(window.vkBridge);
+      else load("https://cdn.jsdelivr.net/npm/@vkontakte/vk-bridge@2/dist/browser.min.js", "https://unpkg.com/@vkontakte/vk-bridge@2/dist/browser.min.js");
+    });
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="game-container" tabindex="-1" aria-label="Neon Glider">
+    <canvas id="game" aria-label="Неоновая трасса и глайдер"></canvas>
+    <section id="menu" class="menu">
+      <div class="menu__home">
+        <header class="menu__topbar">
+          <div class="menu__stats">
+            <span id="menu-best" class="stat-pill stat-pill--best" aria-label="Лучший рекорд">🏆 0</span>
+            <span id="menu-stars" class="stat-pill stat-pill--stars" aria-label="Звёзды">★ 0/36</span>
+            <button id="menu-wallet" class="stat-pill stat-pill--wallet" type="button" aria-label="Монеты">● 0</button>
+          </div>
+          <div class="menu__top-actions top-menu">
+            <button id="open-top-menu" class="button button--icon top-btn top-menu__toggle" type="button" aria-label="Меню" aria-expanded="false" aria-controls="top-menu-dropdown" title="Меню" disabled>
+              <span class="burger-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+            </button>
+            <div id="top-menu-dropdown" class="top-menu__dropdown" hidden>
+              <button id="open-stats" class="button top-menu__item" type="button" disabled><span aria-hidden="true">📊</span><span>Статистика</span></button>
+              <button id="open-leaderboard" class="button top-menu__item" type="button" disabled><span aria-hidden="true">🏆</span><span>Рейтинг</span></button>
+              <button id="invite-friend" class="button top-menu__item" type="button" disabled><span aria-hidden="true">👥</span><span>Друзья</span></button>
+              <button id="open-settings" class="button top-menu__item" type="button" disabled><span aria-hidden="true">⚙</span><span>Настройки</span></button>
+            </div>
+          </div>
+        </header>
+
+        <div class="menu__brand">
+          <h1>Neon Glider</h1>
+        </div>
+
+        <div class="menu__stage">
+          <button id="prev-skin" class="button stage-nav stage-nav--prev" type="button" aria-label="Предыдущий глайдер" hidden>‹</button>
+          <div class="stage-glider-tag" id="menu-glider-tag" hidden></div>
+          <button id="next-skin" class="button stage-nav stage-nav--next" type="button" aria-label="Следующий глайдер" hidden>›</button>
+        </div>
+
+        <div class="menu__cta">
+          <button id="play" class="button button--primary button--battle" type="button" disabled>
+            <span>ВПЕРЁД</span>
+            <span class="battle-arrow" aria-hidden="true">▶</span>
+          </button>
+        </div>
+
+      </div>
+      <section id="selection" class="menu__selection" aria-labelledby="selection-title" hidden>
+        <div class="selection-inner">
+        <div class="selection-sticky">
+          <button id="menu-back" class="button button--back" type="button">← В меню</button>
+          <div class="selection-header">
+            <h2 id="selection-title"></h2>
+            <span id="selection-wallet" class="selection-wallet" hidden>● 0</span>
+          </div>
+        </div>
+        <div id="folder-list" class="choice-list folder-list" hidden></div>
+        <div id="level-list" class="choice-list" hidden></div>
+        <div id="appearance-tabs" class="appearance-tabs" role="group" aria-label="Внешний вид" hidden>
+          <button id="skin-tab" class="button" type="button" aria-controls="skin-list">Модели</button>
+          <button id="effects-tab" class="button" type="button" aria-controls="effect-list">Эффекты</button>
+          <button id="perks-tab" class="button" type="button" aria-controls="perk-list">Перки</button>
+        </div>
+        <div id="garage-stage" class="garage-stage" hidden>
+          <canvas id="garage-preview" aria-label="Предпросмотр 3D-глайдера"></canvas>
+        </div>
+        <div id="effect-list" class="effect-list" hidden></div>
+        <div id="skin-collection" class="collection-bar" hidden></div>
+        <div id="skin-filters" class="skin-filters" role="group" aria-label="Фильтр моделей" hidden></div>
+        <div id="skin-list" class="choice-list choice-list--skins" hidden></div>
+        <div id="perk-list" class="choice-list" hidden></div>
+        <div id="upgrade-list" class="choice-list" hidden></div>
+        <button id="ad-coins-upgrades" class="button button--double ad-coins-btn" type="button" hidden>+100 ● за рекламу</button>
+        <div id="mission-list" class="choice-list" hidden></div>
+        <div id="stats-panel" class="choice-list" hidden></div>
+        <div id="daily-panel" class="choice-list" hidden>
+          <div class="upgrade-card">
+            <div class="upgrade-card__top">
+              <span class="upgrade-card__name">🏁 Трасса дня</span>
+              <span id="daily-date-label" class="upgrade-card__lvl"></span>
+            </div>
+            <div class="upgrade-card__desc">Единая раскладка для всех сегодня · 3 сундука на дистанции</div>
+            <div id="daily-chests" class="daily-chests"></div>
+            <button id="play-daily" class="button button--primary" type="button">Запустить трассу дня ↗</button>
+          </div>
+          <div class="upgrade-card">
+            <div class="upgrade-card__top">
+              <span class="upgrade-card__name">🎁 Календарь наград (7 дней)</span>
+              <span id="daily-streak-label" class="upgrade-card__lvl"></span>
+            </div>
+            <div id="daily-grid" class="daily-grid"></div>
+            <button id="claim-daily" class="button button--buy" type="button">Забрать награду</button>
+          </div>
+        </div>
+        <div id="settings-list" class="choice-list" hidden>
+          <button id="open-controls" class="button" type="button">
+            <span>Управление<small id="settings-controls-value">Свайпы</small></span>
+            <span class="choice-status" aria-hidden="true">→</span>
+          </button>
+          <button id="sound-toggle" class="button" type="button" aria-pressed="true">
+            <span>Звук<small>Звуковые эффекты игры</small></span>
+            <span class="choice-status">Вкл</span>
+          </button>
+          <button id="music-toggle" class="button" type="button" aria-pressed="true">
+            <span>Музыка<small>Фоновый синтвейв</small></span>
+            <span class="choice-status">Вкл</span>
+          </button>
+          <button id="vibration-toggle" class="button" type="button" aria-pressed="true">
+            <span>Вибрация<small>Виброотклик кнопок и событий</small></span>
+            <span class="choice-status">Вкл</span>
+          </button>
+          <button id="open-promo" class="button" type="button">
+            <span>Ввести промокод<small id="settings-promo-value">Активация бонусов</small></span>
+            <span class="choice-status" aria-hidden="true">→</span>
+          </button>
+        </div>
+        <div id="controls-list" class="choice-list" hidden>
+          <div class="section-divider">Основной режим</div>
+          <button id="control-swipe" class="button" type="button" aria-pressed="true">
+            <span>Свайпы<small>Классические свайпы в стороны, вверх и вниз</small></span>
+            <span class="choice-status">Выбрано</span>
+          </button>
+          <button id="control-joystick" class="button" type="button" aria-pressed="false">
+            <span>Джойстик<small>Невидимый джойстик: веди пальцем без отрыва</small></span>
+            <span class="choice-status"></span>
+          </button>
+          <div class="section-divider">Режим ERROR</div>
+          <button id="error-control-touch" class="button" type="button" aria-pressed="true">
+            <span>Касания (лево / право)<small>Жми на левую или правую часть экрана для поворота</small></span>
+            <span class="choice-status">Выбрано</span>
+          </button>
+          <button id="error-control-joystick" class="button" type="button" aria-pressed="false">
+            <span>Джойстик<small>Плавающий 360° джойстик: задавай курс без остановки</small></span>
+            <span class="choice-status"></span>
+          </button>
+        </div>
+        <div id="promo-panel" class="promo-box" hidden>
+          <input id="promo-input" class="promo-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Введите промокод…" aria-label="Промокод">
+          <button id="promo-submit" class="button button--primary" type="button">Активировать</button>
+          <p id="promo-status" class="promo-status" role="status"></p>
+        </div>
+        <div id="ghost-panel" class="choice-list" hidden>
+          <div class="promo-box">
+            <input id="ghost-link-input" class="promo-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Вставьте ссылку или код призрака друга…" aria-label="Ссылка или код призрака">
+            <button id="ghost-link-add" class="button button--primary" type="button">Добавить призрака</button>
+            <p id="ghost-link-status" class="promo-status" role="status"></p>
+          </div>
+          <div class="section-divider">Выбор соперника</div>
+          <div id="ghost-list" class="choice-list"></div>
+          <button id="play-ghost" class="button button--primary" type="button">Начать дуэль ▶</button>
+        </div>
+        <div id="buy-bar" class="buy-bar" hidden>
+          <button id="buy-action" class="button button--buy" type="button"></button>
+          <button id="ad-coins-buy" class="button button--double" type="button" hidden>+100 ● за рекламу</button>
+          <button id="trial-action" class="button button--trial" type="button" hidden></button>
+          <p id="buy-hint" class="buy-hint"></p>
+        </div>
+        </div>
+      </section>
+      <nav id="menu-dock" class="menu__dock" aria-label="Разделы игры">
+        <button id="open-levels" class="button dock-btn" type="button" disabled>
+          <span class="dock-btn__icon" aria-hidden="true">📂</span>
+          <span class="dock-btn__label">Режимы</span>
+        </button>
+        <button id="open-skins" class="button dock-btn" type="button" disabled>
+          <span class="dock-btn__icon" aria-hidden="true">🚀</span>
+          <span class="dock-btn__label">Гараж</span>
+        </button>
+        <button id="open-upgrades" class="button dock-btn" type="button" disabled>
+          <span class="dock-btn__icon" aria-hidden="true">⚡</span>
+          <span class="dock-btn__label">Бонусы</span>
+          <span id="upgrades-dot" class="badge-dot dock-btn__dot" hidden></span>
+        </button>
+        <button id="open-missions" class="button dock-btn" type="button" disabled>
+          <span class="dock-btn__icon" aria-hidden="true">🎯</span>
+          <span class="dock-btn__label">Миссии</span>
+        </button>
+        <button id="open-daily" class="button dock-btn" type="button" disabled>
+          <span class="dock-btn__icon" aria-hidden="true">🎁</span>
+          <span class="dock-btn__label">События</span>
+          <span id="daily-dot" class="badge-dot dock-btn__dot" hidden></span>
+        </button>
+      </nav>
+    </section>
+    <section id="overlay" class="overlay" aria-labelledby="overlay-title" hidden>
+      <div class="overlay__panel">
+        <h2 id="overlay-title"></h2>
+        <p id="overlay-hint"></p>
+        <div id="overlay-stars" class="overlay__stars" hidden></div>
+        <div id="overlay-missions" class="overlay__missions" hidden></div>
+        <div id="overlay-controls" class="overlay__controls" hidden>
+          <div id="overlay-controls-text" class="overlay__controls-text"></div>
+          <button id="pause-control-switch" class="button overlay__controls-btn" type="button" hidden></button>
+        </div>
+        <div id="overlay-audio" class="overlay__audio" hidden>
+          <button id="pause-sound" class="button" type="button" aria-pressed="true">🔊<span>Звук</span></button>
+          <button id="pause-music" class="button" type="button" aria-pressed="true">🎵<span>Музыка</span></button>
+          <button id="pause-vibration" class="button" type="button" aria-pressed="true">📳<span>Вибро</span></button>
+        </div>
+        <button id="overlay-next" class="button button--primary" type="button" hidden>Следующий уровень <span aria-hidden="true">↗</span></button>
+        <button id="overlay-revive" class="button button--revive" type="button" hidden>Второй шанс</button>
+        <button id="overlay-double" class="button button--double" type="button" hidden>×2 монеты</button>
+        <button id="overlay-ghost-share" class="button button--story" type="button" hidden>Бросить вызов (ссылка)</button>
+        <button id="overlay-story" class="button button--story" type="button" hidden>Поделиться в Историю</button>
+        <button id="overlay-action" class="button button--primary" type="button"></button>
+        <button id="overlay-restart" class="button" type="button" hidden>Заново ↻</button>
+        <button id="overlay-menu" class="button" type="button">Главное меню</button>
+      </div>
+    </section>
+    <div class="hud-controls">
+      <button id="pause" class="button button--icon" type="button" aria-label="Пауза" title="Пауза (P)" hidden>Ⅱ</button>
+    </div>
+    <div id="ui-toast" class="ui-toast" role="status" aria-live="polite" hidden></div>
+    <div id="hud-control-hint" class="hud-control-hint" aria-live="polite" hidden></div>
+    <div id="hud-consumables" class="hud-consumables" hidden>
+      <button id="use-hyperstart" class="button button--buy" type="button" hidden>🚀 Рывок 1000м</button>
+      <button id="use-spare-shield" class="button button--primary" type="button" hidden>🛡 Щит</button>
+    </div>
+    <noscript>Включите JavaScript, чтобы запустить игру.</noscript>
+  </main>
+  <script defer src="js/config.js"></script>
+  <script defer src="js/perf.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/input.js"></script>
+  <script defer src="js/models.js"></script>
+  <script defer src="js/world.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/error-mode.js"></script>
+  <script defer src="js/tunnel-mode.js"></script>
+  <script defer src="js/ghost.js"></script>
+  <script defer src="js/vk.js"></script>
+  <script defer src="js/game.js"></script>
+</body>
+</html>
