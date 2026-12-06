@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#060716">
+  <title>Neon Glider</title>
+  <link id="game-icon" rel="icon" href="data:,">
+  <script>
+    window.__vkBridgeReady = new Promise(function (resolve) {
+      function load(src, next) {
+        var s = document.createElement("script");
+        s.src = src;
+        s.async = true;
+        s.onload = function () { resolve(window.vkBridge || null); };
+        s.onerror = function () {
+          if (next) load(next, null);
+          else resolve(window.vkBridge || null);
+        };
+        document.head.appendChild(s);
+      }
+      if (window.vkBridge) resolve(window.vkBridge);
+      else load("https://cdn.jsdelivr.net/npm/@vkontakte/vk-bridge@2/dist/browser.min.js", "https://unpkg.com/@vkontakte/vk-bridge@2/dist/browser.min.js");
+    });
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg class="ui-svg-defs" aria-hidden="true" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden">
+    <defs>
+      <!-- Навигационный док -->
+      <symbol id="ico-levels" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 19c0-4 6-3 6-7s-5-3-5-7h9"/>
+        <path d="M15 4v6l4-2-4-2"/>
+        <circle cx="5" cy="19" r="2.2" fill="currentColor" stroke="none"/>
+        <circle cx="11" cy="12" r="2" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="ico-modes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/>
+        <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="ico-garage" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2.5 20.5 18 15 15.8 12 19 9 15.8 3.5 18Z"/>
+        <path d="M12 2.5v13.3"/>
+        <path d="M8.5 17.5v3M15.5 17.5v3" stroke-width="2.2"/>
+      </symbol>
+      <symbol id="ico-bonuses" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="12 2 20.5 7 20.5 17 12 22 3.5 17 3.5 7"/>
+        <polygon points="13 6.5 8.5 13 12 13 11 17.5 15.5 11 12 11" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="ico-missions" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="8.5"/>
+        <circle cx="12" cy="12" r="4.2"/>
+        <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+        <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="ico-events" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="10" width="14" height="10" rx="2"/>
+        <path d="M2 10h16v-3H2z"/>
+        <path d="M10 7v13"/>
+        <path d="M10 7c-1.3-2.5-4.5-2.5-4.5-.4 0 1.7 4.5.4 4.5.4zm0 0c1.3-2.5 4.5-2.5 4.5-.4 0 1.7-4.5.4-4.5.4z"/>
+        <path d="M19.5 2.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="ico-track-play" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M7.5 5.2c0-.9 1-1.4 1.8-.9l9.6 6.8c.7.5.7 1.4 0 1.9l-9.6 6.8c-.8.5-1.8 0-1.8-.9V5.2z"/>
+      </symbol>
+      <symbol id="ico-track-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="5" y="11" width="14" height="10" rx="2"/>
+        <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+        <circle cx="12" cy="16" r="1.3" fill="currentColor" stroke="none"/>
+      </symbol>
+
+      <!-- Верхняя панель и меню -->
+      <symbol id="ico-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/>
+        <path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/>
+        <path d="M12 14v4M8.5 20h7"/>
+      </symbol>
+      <symbol id="ico-star" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2.4 14.6 8.6 21.3 9.2 16.2 13.6 17.7 20.2 12 16.7 6.3 20.2 7.8 13.6 2.7 9.2 9.4 8.6Z"/>
+      </symbol>
+      <symbol id="ico-coin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="8.5 2.5 15.5 2.5 21.5 8.5 21.5 15.5 15.5 21.5 8.5 21.5 2.5 15.5 2.5 8.5"/>
+        <polygon points="12.8 6.8 8.8 12.6 11.8 12.6 11.2 17.2 15.2 11.4 12.2 11.4" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="ico-stats" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 20h16"/>
+        <rect x="5.5" y="12" width="3" height="8" rx="0.8"/>
+        <rect x="10.5" y="6" width="3" height="14" rx="0.8"/>
+        <rect x="15.5" y="9" width="3" height="11" rx="0.8"/>
+      </symbol>
+      <symbol id="ico-friends" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="9" cy="8" r="3.2"/>
+        <path d="M3.5 19c0-3.2 2.5-5.2 5.5-5.2s5.5 2 5.5 5.2"/>
+        <path d="M18 8v6M15 11h6"/>
+      </symbol>
+      <symbol id="ico-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3.2"/>
+        <path d="M12 2.5v2.3M12 19.2v2.3M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.3M19.2 12h2.3M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/>
+      </symbol>
+
+      <!-- Кнопки управления и витрины -->
+      <symbol id="ico-chev-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 5 8 12 15 19"/>
+      </symbol>
+      <symbol id="ico-chev-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="9 5 16 12 9 19"/>
+      </symbol>
+      <symbol id="ico-boost" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 5 13 12 6 19"/>
+        <polyline points="13 5 20 12 13 19"/>
+      </symbol>
+      <symbol id="ico-pause" viewBox="0 0 24 24" fill="currentColor">
+        <rect x="6" y="4.5" width="4.2" height="15" rx="1.2"/>
+        <rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2"/>
+      </symbol>
+
+      <!-- Иконки режимов и этапов -->
+      <symbol id="ico-stage-classic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 20V8M12 20V4M18 20V8"/>
+        <polyline points="9 7 12 4 15 7"/>
+      </symbol>
+      <symbol id="ico-stage-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/>
+        <path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/>
+        <rect x="9.6" y="9.6" width="4.8" height="4.8" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="ico-stage-tunnel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9.2"/>
+        <circle cx="12" cy="12" r="5.4"/>
+        <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/>
+        <path d="M12 2.8c4 2 6 5.5 6 9.2"/>
+      </symbol>
+      <symbol id="ico-stage-error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="12 3 21.5 19.5 2.5 19.5"/>
+        <path d="M12 9.5v4.5"/>
+        <circle cx="12" cy="16.8" r="1.1" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="ico-stage-ghost" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 19v-7a6 6 0 0 1 12 0v7l-3-2-3 2-3-2-3 2z"/>
+        <circle cx="9.8" cy="11.2" r="1.1" fill="currentColor" stroke="none"/>
+        <circle cx="14.2" cy="11.2" r="1.1" fill="currentColor" stroke="none"/>
+      </symbol>
+    </defs>
+  </svg>
+  <main id="game-container" tabindex="-1" aria-label="Neon Glider">
+    <canvas id="game" aria-label="Неоновая трасса и глайдер"></canvas>
+    <section id="menu" class="menu">
+      <div class="menu__home">
+        <header class="menu__topbar">
+          <div class="menu__stats">
+            <span id="menu-best" class="stat-pill stat-pill--best" aria-label="Лучший рекорд"><svg class="pill-ico" aria-hidden="true"><use href="#ico-trophy"/></svg><span id="menu-best-val">0</span></span>
+            <span id="menu-stars" class="stat-pill stat-pill--stars" aria-label="Звёзды"><svg class="pill-ico" aria-hidden="true"><use href="#ico-star"/></svg><span id="menu-stars-val">0/36</span></span>
+            <button id="menu-wallet" class="stat-pill stat-pill--wallet" type="button" aria-label="Монеты"><svg class="pill-ico" aria-hidden="true"><use href="#ico-coin"/></svg><span id="menu-wallet-val">0</span></button>
+          </div>
+          <div class="menu__top-actions top-menu">
+            <button id="open-top-menu" class="button button--icon top-btn top-menu__toggle" type="button" aria-label="Меню" aria-expanded="false" aria-controls="top-menu-dropdown" title="Меню" disabled>
+              <span class="burger-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+            </button>
+            <div id="top-menu-dropdown" class="top-menu__dropdown" hidden>
+              <button id="open-stats" class="button top-menu__item" type="button" disabled><svg class="menu-item-ico" style="--item-col:#78f5ff" aria-hidden="true"><use href="#ico-stats"/></svg><span>Статистика</span></button>
+              <button id="open-leaderboard" class="button top-menu__item" type="button" disabled><svg class="menu-item-ico" style="--item-col:#ffd86b" aria-hidden="true"><use href="#ico-trophy"/></svg><span>Рейтинг</span></button>
+              <button id="invite-friend" class="button top-menu__item" type="button" disabled><svg class="menu-item-ico" style="--item-col:#68ffc3" aria-hidden="true"><use href="#ico-friends"/></svg><span>Друзья</span></button>
+              <button id="open-settings" class="button top-menu__item" type="button" disabled><svg class="menu-item-ico" style="--item-col:#c04aff" aria-hidden="true"><use href="#ico-settings"/></svg><span>Настройки</span></button>
+            </div>
+          </div>
+        </header>
+
+        <div class="menu__brand">
+          <h1>Neon Glider</h1>
+        </div>
+
+        <div class="menu__stage">
+          <button id="prev-skin" class="button stage-nav stage-nav--prev" type="button" aria-label="Предыдущий глайдер" hidden><svg class="nav-svg" aria-hidden="true"><use href="#ico-chev-left"/></svg></button>
+          <div class="stage-glider-tag" id="menu-glider-tag" hidden></div>
+          <button id="next-skin" class="button stage-nav stage-nav--next" type="button" aria-label="Следующий глайдер" hidden><svg class="nav-svg" aria-hidden="true"><use href="#ico-chev-right"/></svg></button>
+        </div>
+
+        <div class="menu__cta">
+          <button id="play" class="button button--primary button--battle" type="button" disabled>
+            <span>ВПЕРЁД</span>
+            <span class="battle-arrow" aria-hidden="true"><svg class="boost-svg"><use href="#ico-boost"/></svg></span>
+          </button>
+        </div>
+
+      </div>
+      <section id="selection" class="menu__selection" aria-labelledby="selection-title" hidden>
+        <div class="selection-inner">
+        <div class="selection-sticky">
+          <button id="menu-back" class="button button--back" type="button">← В меню</button>
+          <div class="selection-header">
+            <h2 id="selection-title"></h2>
+            <span id="selection-wallet" class="selection-wallet" hidden>● 0</span>
+          </div>
+        </div>
+        <div id="folder-list" class="choice-list folder-list" hidden></div>
+        <div id="level-list" class="choice-list" hidden></div>
+        <div id="modes-list" class="choice-list folder-list" hidden></div>
+        <div id="appearance-tabs" class="appearance-tabs" role="group" aria-label="Внешний вид" hidden>
+          <button id="skin-tab" class="button" type="button" aria-controls="skin-list">Модели</button>
+          <button id="effects-tab" class="button" type="button" aria-controls="effect-list">Эффекты</button>
+          <button id="perks-tab" class="button" type="button" aria-controls="perk-list">Перки</button>
+        </div>
+        <div id="garage-stage" class="garage-stage" hidden>
+          <canvas id="garage-preview" aria-label="Предпросмотр 3D-глайдера"></canvas>
+        </div>
+        <div id="effect-list" class="effect-list" hidden></div>
+        <div id="skin-collection" class="collection-bar" hidden></div>
+        <div id="skin-filters" class="skin-filters" role="group" aria-label="Фильтр моделей" hidden></div>
+        <div id="skin-list" class="choice-list choice-list--skins" hidden></div>
+        <div id="perk-list" class="choice-list" hidden></div>
+        <div id="upgrade-list" class="choice-list" hidden></div>
+        <button id="ad-coins-upgrades" class="button button--double ad-coins-btn" type="button" hidden>+100 ● за рекламу</button>
+        <div id="stats-panel" class="choice-list" hidden></div>
+        <div id="daily-panel" class="choice-list" hidden>
+          <div class="upgrade-card">
+            <div class="upgrade-card__top">
+              <span class="upgrade-card__name">🏁 Трасса дня</span>
+              <span id="daily-date-label" class="upgrade-card__lvl"></span>
+            </div>
+            <div class="upgrade-card__desc">Единая раскладка для всех сегодня · 3 сундука на дистанции</div>
+            <div id="daily-chests" class="daily-chests"></div>
+            <button id="play-daily" class="button button--primary" type="button">Запустить трассу дня ↗</button>
+          </div>
+          <div class="upgrade-card">
+            <div class="upgrade-card__top">
+              <span class="upgrade-card__name">🎁 Календарь наград (7 дней)</span>
+              <span id="daily-streak-label" class="upgrade-card__lvl"></span>
+            </div>
+            <div id="daily-grid" class="daily-grid"></div>
+            <button id="claim-daily" class="button button--buy" type="button">Забрать награду</button>
+          </div>
+          <div class="section-divider">🎯 Миссии и задания</div>
+          <div id="mission-list" class="choice-list"></div>
+        </div>
+        <div id="settings-list" class="choice-list" hidden>
+          <button id="open-controls" class="button" type="button">
+            <span>Управление<small id="settings-controls-value">Свайпы</small></span>
+            <span class="choice-status" aria-hidden="true">→</span>
+          </button>
+          <button id="sound-toggle" class="button" type="button" aria-pressed="true">
+            <span>Звук<small>Звуковые эффекты игры</small></span>
+            <span class="choice-status">Вкл</span>
+          </button>
+          <button id="music-toggle" class="button" type="button" aria-pressed="true">
+            <span>Музыка<small>Фоновый синтвейв</small></span>
+            <span class="choice-status">Вкл</span>
+          </button>
+          <button id="vibration-toggle" class="button" type="button" aria-pressed="true">
+            <span>Вибрация<small>Виброотклик кнопок и событий</small></span>
+            <span class="choice-status">Вкл</span>
+          </button>
+          <button id="open-promo" class="button" type="button">
+            <span>Ввести промокод<small id="settings-promo-value">Активация бонусов</small></span>
+            <span class="choice-status" aria-hidden="true">→</span>
+          </button>
+        </div>
+        <div id="controls-list" class="choice-list" hidden>
+          <div class="section-divider">Основной режим</div>
+          <button id="control-swipe" class="button" type="button" aria-pressed="true">
+            <span>Свайпы<small>Классические свайпы в стороны, вверх и вниз</small></span>
+            <span class="choice-status">Выбрано</span>
+          </button>
+          <button id="control-joystick" class="button" type="button" aria-pressed="false">
+            <span>Джойстик<small>Невидимый джойстик: веди пальцем без отрыва</small></span>
+            <span class="choice-status"></span>
+          </button>
+          <div class="section-divider">Режим ERROR</div>
+          <button id="error-control-touch" class="button" type="button" aria-pressed="true">
+            <span>Касания (лево / право)<small>Жми на левую или правую часть экрана для поворота</small></span>
+            <span class="choice-status">Выбрано</span>
+          </button>
+          <button id="error-control-joystick" class="button" type="button" aria-pressed="false">
+            <span>Джойстик<small>Плавающий 360° джойстик: задавай курс без остановки</small></span>
+            <span class="choice-status"></span>
+          </button>
+        </div>
+        <div id="promo-panel" class="promo-box" hidden>
+          <input id="promo-input" class="promo-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Введите промокод…" aria-label="Промокод">
+          <button id="promo-submit" class="button button--primary" type="button">Активировать</button>
+          <p id="promo-status" class="promo-status" role="status"></p>
+        </div>
+        <div id="ghost-panel" class="choice-list" hidden>
+          <div class="promo-box">
+            <input id="ghost-link-input" class="promo-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Вставьте ссылку или код призрака друга…" aria-label="Ссылка или код призрака">
+            <button id="ghost-link-add" class="button button--primary" type="button">Добавить призрака</button>
+            <p id="ghost-link-status" class="promo-status" role="status"></p>
+          </div>
+          <div class="section-divider">Выбор соперника</div>
+          <div id="ghost-list" class="choice-list"></div>
+          <button id="play-ghost" class="button button--primary" type="button">Начать дуэль ▶</button>
+        </div>
+        <div id="buy-bar" class="buy-bar" hidden>
+          <button id="buy-action" class="button button--buy" type="button"></button>
+          <button id="ad-coins-buy" class="button button--double" type="button" hidden>+100 ● за рекламу</button>
+          <button id="trial-action" class="button button--trial" type="button" hidden></button>
+          <p id="buy-hint" class="buy-hint"></p>
+        </div>
+        </div>
+      </section>
+      <nav id="menu-dock" class="menu__dock" aria-label="Разделы игры">
+        <button id="open-levels" class="button dock-btn" style="--tab-col:#78f5ff" type="button" disabled>
+          <span class="dock-btn__icon" aria-hidden="true"><svg class="dock-svg"><use href="#ico-levels"/></svg></span>
+          <span class="dock-btn__label">Уровни</span>
+        </button>
+        <button id="open-modes" class="button dock-btn" style="--tab-col:#c04aff" type="button" disabled>
+          <span class="dock-btn__icon" aria-hidden="true"><svg class="dock-svg"><use href="#ico-modes"/></svg></span>
+          <span class="dock-btn__label">Режимы</span>
+        </button>
+        <button id="open-skins" class="button dock-btn" style="--tab-col:#38efff" type="button" disabled>
+          <span class="dock-btn__icon" aria-hidden="true"><svg class="dock-svg"><use href="#ico-garage"/></svg></span>
+          <span class="dock-btn__label">Гараж</span>
+        </button>
+        <button id="open-upgrades" class="button dock-btn" style="--tab-col:#ffd86b" type="button" disabled>
+          <span class="dock-btn__icon" aria-hidden="true"><svg class="dock-svg"><use href="#ico-bonuses"/></svg></span>
+          <span class="dock-btn__label">Бонусы</span>
+          <span id="upgrades-dot" class="badge-dot dock-btn__dot" hidden></span>
+        </button>
+        <button id="open-daily" class="button dock-btn" style="--tab-col:#ff5fd2" type="button" disabled>
+          <span class="dock-btn__icon" aria-hidden="true"><svg class="dock-svg"><use href="#ico-events"/></svg></span>
+          <span class="dock-btn__label">События</span>
+          <span id="daily-dot" class="badge-dot dock-btn__dot" hidden></span>
+        </button>
+      </nav>
+    </section>
+    <section id="overlay" class="overlay" aria-labelledby="overlay-title" hidden>
+      <div class="overlay__panel">
+        <h2 id="overlay-title"></h2>
+        <p id="overlay-hint"></p>
+        <div id="overlay-stars" class="overlay__stars" hidden></div>
+        <div id="overlay-missions" class="overlay__missions" hidden></div>
+        <div id="overlay-controls" class="overlay__controls" hidden>
+          <div id="overlay-controls-text" class="overlay__controls-text"></div>
+          <button id="pause-control-switch" class="button overlay__controls-btn" type="button" hidden></button>
+        </div>
+        <div id="overlay-audio" class="overlay__audio" hidden>
+          <button id="pause-sound" class="button" type="button" aria-pressed="true">🔊<span>Звук</span></button>
+          <button id="pause-music" class="button" type="button" aria-pressed="true">🎵<span>Музыка</span></button>
+          <button id="pause-vibration" class="button" type="button" aria-pressed="true">📳<span>Вибро</span></button>
+        </div>
+        <button id="overlay-next" class="button button--primary" type="button" hidden>Следующий уровень <span aria-hidden="true">↗</span></button>
+        <button id="overlay-revive" class="button button--revive" type="button" hidden>Второй шанс</button>
+        <button id="overlay-double" class="button button--double" type="button" hidden>×2 монеты</button>
+        <button id="overlay-ghost-share" class="button button--story" type="button" hidden>Бросить вызов (ссылка)</button>
+        <button id="overlay-story" class="button button--story" type="button" hidden>Поделиться в Историю</button>
+        <button id="overlay-action" class="button button--primary" type="button"></button>
+        <button id="overlay-restart" class="button" type="button" hidden>Заново ↻</button>
+        <button id="overlay-menu" class="button" type="button">Главное меню</button>
+      </div>
+    </section>
+    <div class="hud-controls">
+      <button id="pause" class="button button--icon" type="button" aria-label="Пауза" title="Пауза (P)" hidden><svg class="pause-svg" aria-hidden="true"><use href="#ico-pause"/></svg></button>
+    </div>
+    <div id="ui-toast" class="ui-toast" role="status" aria-live="polite" hidden></div>
+    <div id="hud-control-hint" class="hud-control-hint" aria-live="polite" hidden></div>
+    <div id="hud-consumables" class="hud-consumables" hidden>
+      <button id="use-hyperstart" class="button button--buy" type="button" hidden>🚀 Рывок 1000м</button>
+      <button id="use-spare-shield" class="button button--primary" type="button" hidden>🛡 Щит</button>
+    </div>
+    <noscript>Включите JavaScript, чтобы запустить игру.</noscript>
+  </main>
+  <script defer src="js/config.js"></script>
+  <script defer src="js/perf.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/input.js"></script>
+  <script defer src="js/models.js"></script>
+  <script defer src="js/world.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/error-mode.js"></script>
+  <script defer src="js/tunnel-mode.js"></script>
+  <script defer src="js/ghost.js"></script>
+  <script defer src="js/vk.js"></script>
+  <script defer src="js/game.js"></script>
+</body>
+</html>
